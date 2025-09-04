@@ -1,8 +1,8 @@
 from fastapi import FastAPI, HTTPException, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from schemas import RegisterUserRequest, PatientRegistrationResponse
-from database import get_db
+from app.schemas import RegisterUserRequest, PatientRegistrationResponse
+from app.database import get_db
 import traceback
 
 app = FastAPI()
