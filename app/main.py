@@ -51,7 +51,6 @@ def register_user(request: RegisterUserRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# ✅ Fetch Patients API
 @app.get("/api/GetAllPatients", response_model=list[PatientRegistrationResponse])
 def get_patients(db: Session = Depends(get_db)):
     try:
@@ -61,11 +60,50 @@ def get_patients(db: Session = Depends(get_db)):
         if not rows:
             raise HTTPException(status_code=404, detail="No patients found")
 
-        # ✅ Convert DB rows to Pydantic models
-        patients = [PatientRegistrationResponse(**dict(row._mapping)) for row in rows]
+        patients = [
+            PatientRegistrationResponse(
+                id=row.ID,
+                firstName=row.FIRST_NAME,
+                lastName=row.LAST_NAME,
+                dateOfBirth=row.DATE_OF_BIRTH,
+                gender=row.GENDER,
+                email=row.EMAIL,
+                mobileNumber=row.MOBILE_NUMBER,
+                address=row.ADDRESS,
+                pincode=row.PINCODE,
+                state=row.STATE,
+                city=row.CITY,
+                additionalQ1=row.ADDITIONAL_QUES_1,
+                additionalQ2=row.ADDITIONAL_QUES_2,
+                additionalQ3=row.ADDITIONAL_QUES_3,
+                additionalQ4=row.ADDITIONAL_QUES_4,
+                additionalQ5=row.ADDITIONAL_QUES_5,
+                createdAt=row.CREATED_AT,
+            )
+            for row in rows
+        ]
 
-        return patients  
+        return patients
 
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
+
+# ✅ Fetch Patients API
+# @app.get("/api/GetAllPatients", response_model=list[PatientRegistrationResponse])
+# def get_patients(db: Session = Depends(get_db)):
+#     try:
+#         result = db.execute(text("CALL SP_FETCH_PATIENTS()"))
+#         rows = result.fetchall()
+
+#         if not rows:
+#             raise HTTPException(status_code=404, detail="No patients found")
+
+#         # ✅ Convert DB rows to Pydantic models
+#         patients = [PatientRegistrationResponse(**dict(row._mapping)).model_dump(by_alias=True) for row in rows]
+
+#         return patients  
+
+#     except Exception as e:
+#         traceback.print_exc()
+#         raise HTTPException(status_code=500, detail=str(e))
